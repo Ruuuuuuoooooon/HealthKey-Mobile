@@ -2,6 +2,7 @@ package com.example.healthkey.viewmodel
 
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
+import com.example.healthkey.data.model.User
 import com.example.healthkey.data.model.UserRole
 import com.example.healthkey.data.repository.AuthRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -65,10 +66,12 @@ class RegisterViewModel(private val authRepository: AuthRepository) : ScreenMode
         screenModelScope.launch {
             _state.update { it.copy(isLoading = true, error = null) }
             val result = authRepository.register(
-                name = s.fullName,
-                email = s.email,
+                user = User(
+                    firstName = s.fullName,
+                    email = s.email,
+                    role = s.selectedRole ?: UserRole.CONSUMER,
+                ),
                 password = s.password,
-                role = s.selectedRole ?: UserRole.CONSUMER
             )
             result.onSuccess { user ->
                 _state.update { it.copy(isLoading = false) }

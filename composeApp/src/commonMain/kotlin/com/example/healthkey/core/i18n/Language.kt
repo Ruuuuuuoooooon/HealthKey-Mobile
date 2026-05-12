@@ -1,0 +1,25 @@
+package com.example.healthkey.core.i18n
+
+import androidx.compose.runtime.compositionLocalOf
+
+val LocalLanguage = compositionLocalOf { "en" }
+
+object Greetings {
+    fun goodMorning(lang: String, name: String): String = when (lang) {
+        "fr" -> "Bonjour, $name"
+        "ar" -> "صباح الخير، $name"
+        else -> "Good morning, $name"
+    }
+
+    fun hello(lang: String, name: String): String = when (lang) {
+        "fr" -> "Bonjour, $name!"
+        "ar" -> "مرحباً، $name!"
+        else -> "Hello, $name!"
+    }
+
+    fun readyToPerform(lang: String, name: String): String = when (lang) {
+        "fr" -> "Prêt à performer, $name?"
+        "ar" -> "هل أنت مستعد للأداء، $name؟"
+        else -> "Ready to perform, $name?"
+    }
+}

@@ -2,36 +2,15 @@ package com.example.healthkey.core.navigation
 
 import androidx.compose.runtime.Composable
 import cafe.adriel.voyager.navigator.Navigator
-import com.example.healthkey.presentation.auth.LoginScreen
+import com.example.healthkey.presentation.auth.login.LoginScreen
 
-// ─── Route index ────────────────────────────────────────────────────────────
-//
-// Each entry is a Voyager Screen defined in its own presentation package.
-// Navigate to a new screen via:  navigator.push(TargetScreen())
-// Go back:                        navigator.pop()
-//
-// Auth
-//   LoginScreen          — presentation/auth/LoginScreen.kt
-//   RegisterScreen       — presentation/auth/RegisterScreen.kt
-//
-// Farmer
-//   FarmerHomeScreen     — presentation/farmer/FarmerHomeScreen.kt
-//   Earth2Screen         — presentation/farmer/Earth2Screen.kt
-//
-// Doctor
-//   DoctorHomeScreen     — presentation/doctor/DoctorHomeScreen.kt
-//   PatientsScreen       — presentation/doctor/PatientsScreen.kt
-//   ChatScreen           — presentation/doctor/ChatScreen.kt
-//
-// Consumer
-//   ConsumerHomeScreen   — presentation/consumer/ConsumerHomeScreen.kt
-//   ProductsScreen       — presentation/consumer/ProductsScreen.kt
-//   NutriGuideScreen     — presentation/consumer/NutriGuideScreen.kt
-//
-// Shared
-//   ProfileScreen        — presentation/shared/ProfileScreen.kt
-//   MedicalFileScreen    — presentation/shared/MedicalFileScreen.kt
-// ────────────────────────────────────────────────────────────────────────────
+// Navigation root. Every Voyager Screen is defined in its own presentation package.
+// Auth        → presentation/auth/login/   | presentation/auth/register/
+// Farmer      → presentation/farmer/home/  | presentation/farmer/earth2/
+// Doctor      → presentation/doctor/home/  | presentation/doctor/chat/
+// Consumer    → presentation/consumer/home/| presentation/consumer/nutriguide/
+// Athlete     → presentation/athlete/home/ | presentation/athlete/
+// Shared      → presentation/shared/       | presentation/shared/medical/
 
 @Composable
 fun AppNavigation() {

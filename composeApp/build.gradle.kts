@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.kotlinSerialization)
+    alias(libs.plugins.googleServices)
 }
 
 kotlin {
@@ -32,6 +33,10 @@ kotlin {
             implementation(libs.androidx.activity.compose)
             implementation("com.google.firebase:firebase-auth-ktx:22.3.1")
             implementation("com.google.firebase:firebase-firestore-ktx:24.10.3")
+            implementation("com.google.firebase:firebase-storage-ktx:20.3.0")
+            implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
+            implementation("io.coil-kt.coil3:coil-compose-android:3.0.4")
+            implementation("io.coil-kt.coil3:coil-network-okhttp:3.0.4")
         }
         commonMain.dependencies {
             implementation(libs.compose.runtime)
@@ -48,6 +53,7 @@ kotlin {
             implementation(libs.voyager.transitions)
             implementation(libs.firebase.auth)
             implementation(libs.firebase.firestore)
+            implementation("io.coil-kt.coil3:coil-compose:3.0.4")
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

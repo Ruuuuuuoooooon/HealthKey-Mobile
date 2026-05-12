@@ -2,7 +2,9 @@
   "permissions": {
     "allow": [
       "Bash(./gradlew.bat tasks *)",
-      "Bash(./gradlew.bat :composeApp:assembleDebug *)"
+      "Bash(./gradlew.bat :composeApp:assembleDebug *)",
+      "Bash(./gradlew.bat :composeApp:compileDebugKotlinAndroid --no-daemon)",
+      "Bash(git add *)"
     ]
   }
 }

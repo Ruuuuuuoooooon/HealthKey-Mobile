@@ -23,6 +23,7 @@ class FirebaseAuthRepository : AuthRepository {
         val uid = result.user?.uid ?: return Result.failure(Exception("Registration failed"))
         runCatching { result.user?.sendEmailVerification() }
         firestore.createUser(user.copy(uid = uid))
+            .onFailure { return Result.failure(it) }
         signIn(user.email, password)
     } catch (e: Exception) {
         Result.failure(e)
@@ -39,6 +40,10 @@ class FirebaseAuthRepository : AuthRepository {
 
     fun updateCachedProfilePhoto(url: String) {
         cachedUser = cachedUser?.copy(profilePhotoUrl = url)
+    }
+
+    fun updateCachedLanguage(code: String) {
+        cachedUser = cachedUser?.copy(language = code)
     }
 
     companion object {

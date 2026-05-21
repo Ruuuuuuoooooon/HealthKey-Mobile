@@ -1,5 +1,6 @@
 package com.example.healthkey.presentation.auth.login
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -9,13 +10,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
+import com.example.healthkey.core.AppLanguage
+import com.example.healthkey.core.LocalAppLanguage
 import com.example.healthkey.data.model.UserRole
 import com.example.healthkey.data.repository.FirebaseAuthRepository
 import com.example.healthkey.presentation.athlete.home.AthleteHomeScreen
@@ -23,13 +30,21 @@ import com.example.healthkey.presentation.auth.register.RegisterScreen
 import com.example.healthkey.presentation.consumer.home.ConsumerHomeScreen
 import com.example.healthkey.presentation.doctor.home.DoctorHomeScreen
 import com.example.healthkey.presentation.farmer.home.FarmerHomeScreen
+import healthkey.composeapp.generated.resources.Res
+import healthkey.composeapp.generated.resources.healthkey_logo
+import healthkey.composeapp.generated.resources.no_account
+import healthkey.composeapp.generated.resources.sign_in
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 private val DarkGreen = Color(0xFF1B4332)
 
 class LoginScreen : Screen {
     @Composable
     override fun Content() {
+        val lang = LocalAppLanguage.current
+        val isRtl = lang == AppLanguage.ARABIC
         val navigator = LocalNavigator.currentOrThrow
         val scope = rememberCoroutineScope()
 
@@ -38,6 +53,7 @@ class LoginScreen : Screen {
         var isLoading by remember { mutableStateOf(false) }
         var error by remember { mutableStateOf<String?>(null) }
 
+        CompositionLocalProvider(LocalLayoutDirection provides if (isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
         Box(
             modifier = Modifier.fillMaxSize().background(DarkGreen),
             contentAlignment = Alignment.Center,
@@ -55,17 +71,21 @@ class LoginScreen : Screen {
                     // Logo
                     Box(
                         modifier = Modifier
-                            .size(48.dp)
+                            .size(52.dp)
                             .clip(RoundedCornerShape(12.dp))
                             .background(DarkGreen),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text("H", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                        Image(
+                            painter = painterResource(Res.drawable.healthkey_logo),
+                            contentDescription = "HealthKey logo",
+                            modifier = Modifier.size(36.dp),
+                        )
                     }
 
                     Spacer(Modifier.height(12.dp))
                     Text("HealthKey", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = DarkGreen)
-                    Text("AI · Blockchain · Tunisia", fontSize = 14.sp, color = Color.Gray)
+                    Text("From the field to your wellbeing", fontSize = 14.sp, color = Color.Gray)
 
                     Spacer(Modifier.height(32.dp))
 
@@ -76,6 +96,7 @@ class LoginScreen : Screen {
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                         singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = DarkGreen,
                             focusedLabelColor = DarkGreen,
@@ -92,6 +113,7 @@ class LoginScreen : Screen {
                         shape = RoundedCornerShape(12.dp),
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = DarkGreen,
                             focusedLabelColor = DarkGreen,
@@ -115,7 +137,6 @@ class LoginScreen : Screen {
                                 isLoading = true
                                 error = null
                                 try {
-                                    println("HealthKey: signIn() called for ${email.trim()}")
                                     val repo = FirebaseAuthRepository()
                                     repo.signIn(email.trim(), password)
                                         .onSuccess { user ->
@@ -128,16 +149,15 @@ class LoginScreen : Screen {
                                                 UserRole.FARMER -> FarmerHomeScreen()
                                                 UserRole.DOCTOR -> DoctorHomeScreen()
                                                 UserRole.ATHLETE -> AthleteHomeScreen()
+                                                UserRole.CONSUMER -> if (user.profileType == "ATHLETE") AthleteHomeScreen() else ConsumerHomeScreen()
                                                 else -> ConsumerHomeScreen()
                                             }
                                             navigator.replaceAll(dest)
                                         }
                                         .onFailure { t ->
-                                            println("HealthKey: signIn failed: ${t::class.simpleName}: ${t.message}")
                                             error = t.message ?: "Sign in failed"
                                         }
                                 } catch (t: Throwable) {
-                                    println("HealthKey: signIn crash: ${t::class.simpleName}: ${t.message}")
                                     error = "Sign in error: ${t.message ?: t::class.simpleName}"
                                 }
                                 isLoading = false
@@ -155,17 +175,27 @@ class LoginScreen : Screen {
                                 strokeWidth = 2.dp,
                             )
                         } else {
-                            Text("Sign in", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                            Text(
+                                text = stringResource(Res.string.sign_in),
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White,
+                            )
                         }
                     }
 
                     Spacer(Modifier.height(12.dp))
 
                     TextButton(onClick = { navigator.push(RegisterScreen()) }) {
-                        Text("Don't have an account? Register", color = DarkGreen, fontSize = 14.sp)
+                        Text(
+                            text = stringResource(Res.string.no_account),
+                            color = DarkGreen,
+                            fontSize = 14.sp,
+                        )
                     }
                 }
             }
+        }
         }
     }
 }

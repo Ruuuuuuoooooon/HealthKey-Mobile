@@ -28,16 +28,23 @@ import androidx.compose.ui.unit.sp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import com.example.healthkey.core.AppLanguage
+import com.example.healthkey.core.LocalAppLanguage
 import com.example.healthkey.data.model.User
+import healthkey.composeapp.generated.resources.Res
+import healthkey.composeapp.generated.resources.continue_btn
+import healthkey.composeapp.generated.resources.create_account
+import org.jetbrains.compose.resources.stringResource
 import com.example.healthkey.data.model.UserRole
 import com.example.healthkey.data.repository.FirebaseAuthRepository
+import com.example.healthkey.presentation.athlete.home.AthleteHomeScreen
 import com.example.healthkey.presentation.consumer.home.ConsumerHomeScreen
 import com.example.healthkey.presentation.doctor.home.DoctorHomeScreen
 import com.example.healthkey.presentation.farmer.home.FarmerHomeScreen
 import kotlinx.coroutines.launch
 
-private val DarkGreen = Color(0xFF1B4332)
-private val LightGreenBg = Color(0xFFF0FFF4)
 private val RegistrationDate = "May 10, 2026"
 
 private val TunisianGovernorates = listOf(
@@ -58,13 +65,16 @@ private val SportInterests = listOf(
     "Basketball", "Weightlifting", "CrossFit", "Other",
 )
 
-private data class ProfileTypeOption(val value: String, val label: String, val emoji: String)
+private data class ProfileTypeOption(val value: String, val label: String, val emoji: String, val description: String)
 
 private val ConsumerProfileTypes = listOf(
-    ProfileTypeOption("NORMAL",  "Normal", "🧑"),
-    ProfileTypeOption("ATHLETE", "Athlete", "🏃"),
-    ProfileTypeOption("PATIENT", "Patient", "🏥"),
+    ProfileTypeOption("NORMAL",  "Normal Person", "🧑", "Browse health products & get nutrition advice"),
+    ProfileTypeOption("PATIENT", "Patient",       "🏥", "Manage your health with a assigned doctor"),
+    ProfileTypeOption("ATHLETE", "Athlete",       "🏃", "Track performance & optimize nutrition"),
 )
+
+private val ProfileSelectedBorder = Color(0xFF1B4332)
+private val ProfileSelectedBg = Color(0xFFF0FFF4)
 
 private data class LanguageOption(val code: String, val label: String, val emoji: String)
 
@@ -101,6 +111,8 @@ class RegisterScreen : Screen {
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     override fun Content() {
+        val lang = LocalAppLanguage.current
+        val isRtl = lang == AppLanguage.ARABIC
         val navigator = LocalNavigator.currentOrThrow
         val scope = rememberCoroutineScope()
 
@@ -138,7 +150,7 @@ class RegisterScreen : Screen {
         var weight by remember { mutableStateOf("") }
         var height by remember { mutableStateOf("") }
         var weightGoal by remember { mutableStateOf("") }
-        var performanceGoal by remember { mutableStateOf(PerformanceGoals.first()) }
+        var performanceGoal by remember { mutableStateOf("") }
         val weeklyKcal = computeWeeklyKcal(weight, height)
 
         var isLoading by remember { mutableStateOf(false) }
@@ -165,7 +177,7 @@ class RegisterScreen : Screen {
                 UserRole.DOCTOR -> licenseNumber.isNotBlank()
                 UserRole.FARMER -> farmName.isNotBlank() && region.isNotBlank()
                 UserRole.CONSUMER -> dateOfBirth.isNotBlank() && profileType.isNotBlank() && when (profileType) {
-                    "ATHLETE" -> sportInterest.isNotBlank()
+                    "ATHLETE" -> sportInterest.isNotBlank() && performanceGoal.isNotBlank()
                     "PATIENT" -> healthCondition.isNotBlank()
                     else -> true
                 }
@@ -228,7 +240,7 @@ class RegisterScreen : Screen {
                         val dest = when (signedIn.role) {
                             UserRole.FARMER   -> FarmerHomeScreen()
                             UserRole.DOCTOR   -> DoctorHomeScreen()
-                            UserRole.CONSUMER -> ConsumerHomeScreen()
+                            UserRole.CONSUMER -> if (signedIn.profileType == "ATHLETE") AthleteHomeScreen() else ConsumerHomeScreen()
                             else              -> ConsumerHomeScreen()
                         }
                         navigator.replaceAll(dest)
@@ -238,24 +250,27 @@ class RegisterScreen : Screen {
             }
         }
 
+        CompositionLocalProvider(LocalLayoutDirection provides if (isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = { Text("Create account", fontWeight = FontWeight.Bold) },
+                    title = {
+                        Text(text = stringResource(Res.string.create_account), fontWeight = FontWeight.Bold)
+                    },
                     navigationIcon = {
                         IconButton(onClick = { goBack() }) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = "Back",
-                                tint = DarkGreen,
+                                tint = MaterialTheme.colorScheme.primary,
                             )
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White),
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
                 )
             },
             bottomBar = {
-                Column(modifier = Modifier.background(Color.White).padding(24.dp)) {
+                Column(modifier = Modifier.background(MaterialTheme.colorScheme.surface).padding(24.dp)) {
                     if (error != null) {
                         Text(error!!, color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
                         Spacer(Modifier.height(8.dp))
@@ -273,13 +288,13 @@ class RegisterScreen : Screen {
                                 enabled = !isLoading,
                                 modifier = Modifier.weight(1f).height(56.dp),
                                 shape = RoundedCornerShape(12.dp),
-                                border = BorderStroke(1.dp, DarkGreen),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
                             ) {
                                 Text(
                                     text = "Back",
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = DarkGreen,
+                                    color = MaterialTheme.colorScheme.primary,
                                 )
                             }
                         }
@@ -295,27 +310,27 @@ class RegisterScreen : Screen {
                             enabled = !isLoading && canProceed,
                             modifier = Modifier.weight(1f).height(56.dp),
                             shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = DarkGreen),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                         ) {
                             if (isLoading) {
                                 CircularProgressIndicator(
-                                    color = Color.White,
+                                    color = MaterialTheme.colorScheme.onPrimary,
                                     modifier = Modifier.size(24.dp),
                                     strokeWidth = 2.dp,
                                 )
                             } else {
                                 Text(
-                                    text = if (currentStep == TOTAL_STEPS) "Create Account" else "Continue",
+                                    text = if (currentStep == TOTAL_STEPS) stringResource(Res.string.create_account) else stringResource(Res.string.continue_btn),
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color.White,
+                                    color = MaterialTheme.colorScheme.onPrimary,
                                 )
                             }
                         }
                     }
                 }
             },
-            containerColor = Color.White,
+            containerColor = MaterialTheme.colorScheme.surface,
         ) { paddingValues ->
             Column(
                 modifier = Modifier
@@ -354,6 +369,7 @@ class RegisterScreen : Screen {
                         healthCondition = healthCondition, onHealthConditionChange = { healthCondition = it; error = null },
                         profileType = profileType, onProfileTypeChange = { profileType = it; error = null },
                         sportInterest = sportInterest, onSportInterestChange = { sportInterest = it; error = null },
+                        performanceGoal = performanceGoal, onPerformanceGoalChange = { performanceGoal = it; error = null },
                     )
                     4 -> StepFinalDetails(
                         role = selectedRole,
@@ -380,6 +396,7 @@ class RegisterScreen : Screen {
                 Spacer(Modifier.height(16.dp))
             }
         }
+        }
     }
 
     @Composable
@@ -394,7 +411,7 @@ class RegisterScreen : Screen {
                         .weight(1f)
                         .height(4.dp)
                         .clip(RoundedCornerShape(2.dp))
-                        .background(if (index < currentStep) DarkGreen else Color.LightGray),
+                        .background(if (index < currentStep) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
                 )
             }
         }
@@ -415,10 +432,10 @@ class RegisterScreen : Screen {
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(12.dp))
-                            .background(if (isSelected) LightGreenBg else Color.Transparent)
+                            .background(if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.1f) else Color.Transparent)
                             .border(
                                 width = 2.dp,
-                                color = if (isSelected) DarkGreen else Color(0xFFE0E0E0),
+                                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                                 shape = RoundedCornerShape(12.dp),
                             )
                             .clickable { onSelect(option.role) }
@@ -432,7 +449,7 @@ class RegisterScreen : Screen {
                                 option.label,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Medium,
-                                color = if (isSelected) DarkGreen else Color.Black,
+                                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                             )
                         }
                     }
@@ -537,6 +554,7 @@ class RegisterScreen : Screen {
         healthCondition: String, onHealthConditionChange: (String) -> Unit,
         profileType: String, onProfileTypeChange: (String) -> Unit,
         sportInterest: String, onSportInterestChange: (String) -> Unit,
+        performanceGoal: String, onPerformanceGoalChange: (String) -> Unit,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Almost done", fontSize = 16.sp, fontWeight = FontWeight.Bold)
@@ -548,7 +566,7 @@ class RegisterScreen : Screen {
                         label = "License number",
                     )
                     Spacer(Modifier.height(4.dp))
-                    Text("Doctor type", fontSize = 13.sp, color = Color.Gray)
+                    Text("Doctor type", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     DoctorTypes.forEach { type ->
                         Row(
                             modifier = Modifier
@@ -563,7 +581,7 @@ class RegisterScreen : Screen {
                             RadioButton(
                                 selected = doctorType == type,
                                 onClick = { onDoctorTypeChange(type) },
-                                colors = RadioButtonDefaults.colors(selectedColor = DarkGreen),
+                                colors = RadioButtonDefaults.colors(selectedColor = MaterialTheme.colorScheme.primary),
                             )
                             Text(type, fontSize = 14.sp)
                         }
@@ -582,16 +600,18 @@ class RegisterScreen : Screen {
                     )
                 }
                 UserRole.CONSUMER -> {
-                    Text("Profile type", fontSize = 13.sp, color = Color.Gray)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Profile type", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         ConsumerProfileTypes.forEach { option ->
-                            ProfileTypeCard(
+                            ConsumerProfileCard(
                                 option = option,
                                 isSelected = profileType == option.value,
                                 onSelect = onProfileTypeChange,
                             )
                         }
                     }
+
+                    Spacer(Modifier.height(4.dp))
 
                     FormField(
                         value = dateOfBirth, onValueChange = onDateOfBirthChange,
@@ -606,6 +626,10 @@ class RegisterScreen : Screen {
                                 options = SportInterests,
                                 onSelect = onSportInterestChange,
                             )
+                            FormField(
+                                value = performanceGoal, onValueChange = onPerformanceGoalChange,
+                                label = "Performance goal",
+                            )
                         }
                         "PATIENT" -> {
                             DropdownField(
@@ -617,7 +641,7 @@ class RegisterScreen : Screen {
                             Text(
                                 "Your doctor will complete your medical file",
                                 fontSize = 12.sp,
-                                color = Color.Gray,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
@@ -626,7 +650,7 @@ class RegisterScreen : Screen {
                     Text(
                         "No additional information required",
                         fontSize = 14.sp,
-                        color = Color.Gray,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -634,33 +658,39 @@ class RegisterScreen : Screen {
     }
 
     @Composable
-    private fun RowScope.ProfileTypeCard(
+    private fun ConsumerProfileCard(
         option: ProfileTypeOption,
         isSelected: Boolean,
         onSelect: (String) -> Unit,
     ) {
-        Box(
+        Row(
             modifier = Modifier
-                .weight(1f)
+                .fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp))
-                .background(if (isSelected) LightGreenBg else Color.Transparent)
+                .background(if (isSelected) ProfileSelectedBg else Color.Transparent)
                 .border(
                     width = 2.dp,
-                    color = if (isSelected) DarkGreen else Color(0xFFE0E0E0),
+                    color = if (isSelected) ProfileSelectedBorder else MaterialTheme.colorScheme.outline,
                     shape = RoundedCornerShape(12.dp),
                 )
                 .clickable { onSelect(option.value) }
-                .padding(vertical = 12.dp, horizontal = 8.dp),
-            contentAlignment = Alignment.Center,
+                .padding(horizontal = 16.dp, vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(option.emoji, fontSize = 28.sp)
-                Spacer(Modifier.height(4.dp))
+            Text(option.emoji, fontSize = 32.sp)
+            Spacer(Modifier.width(16.dp))
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    option.label,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = if (isSelected) DarkGreen else Color.Black,
+                    text = option.label,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = if (isSelected) ProfileSelectedBorder else MaterialTheme.colorScheme.onSurface,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = option.description,
+                    fontSize = 13.sp,
+                    color = if (isSelected) ProfileSelectedBorder.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -668,7 +698,7 @@ class RegisterScreen : Screen {
 
     @Composable
     private fun PasswordRequirementRow(text: String, met: Boolean) {
-        val color = if (met) Color(0xFF2E7D32) else Color.Gray
+        val color = if (met) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = if (met) "✓" else "•",
@@ -706,7 +736,7 @@ class RegisterScreen : Screen {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Final details", fontSize = 16.sp, fontWeight = FontWeight.Bold)
 
-            Text("Language", fontSize = 13.sp, color = Color.Gray)
+            Text("Language", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Languages.forEach { opt ->
                     LanguageCard(
@@ -717,7 +747,7 @@ class RegisterScreen : Screen {
                 }
             }
 
-            Text("Emergency contact", fontSize = 13.sp, color = Color.Gray)
+            Text("Emergency contact", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             FormField(
                 value = emergencyContactName, onValueChange = onEmergencyContactNameChange,
                 label = "Contact name",
@@ -728,19 +758,19 @@ class RegisterScreen : Screen {
                 keyboard = KeyboardType.Phone,
             )
 
-            Text("Notification preferences", fontSize = 13.sp, color = Color.Gray)
+            Text("Notification preferences", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             ToggleRow("Medication reminders", notifyMedication, onNotifyMedicationChange)
             ToggleRow("Appointment reminders", notifyAppointments, onNotifyAppointmentsChange)
             ToggleRow("Diet & nutrition tips", notifyDiet, onNotifyDietChange)
 
             when (role) {
                 UserRole.DOCTOR -> {
-                    Text("Practice", fontSize = 13.sp, color = Color.Gray)
+                    Text("Practice", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     FormField(
                         value = clinicName, onValueChange = onClinicNameChange,
                         label = "Clinic / Hospital name",
                     )
-                    Text("Available days", fontSize = 13.sp, color = Color.Gray)
+                    Text("Available days", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -782,17 +812,11 @@ class RegisterScreen : Screen {
                             label = "Weight goal (target kg)",
                             keyboard = KeyboardType.Number,
                         )
-                        DropdownField(
-                            label = "Performance goal",
-                            selected = performanceGoal,
-                            options = PerformanceGoals,
-                            onSelect = onPerformanceGoalChange,
-                        )
                         if (weeklyKcal > 0) {
                             Text(
                                 text = "Weekly target ≈ $weeklyKcal kcal",
                                 fontSize = 12.sp,
-                                color = DarkGreen,
+                                color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Bold,
                             )
                         }
@@ -811,7 +835,7 @@ class RegisterScreen : Screen {
                         Text(
                             text = "Your doctor will complete your medical file after your first consultation",
                             fontSize = 12.sp,
-                            color = Color.Gray,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     else -> Unit
@@ -826,7 +850,7 @@ class RegisterScreen : Screen {
                     Text(
                         text = "Terms & Conditions",
                         fontSize = 13.sp,
-                        color = Color(0xFF1565C0),
+                        color = MaterialTheme.colorScheme.tertiary,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.clickable { onTermsAcceptedChange(!termsAccepted) },
                     )
@@ -851,10 +875,10 @@ class RegisterScreen : Screen {
             modifier = Modifier
                 .weight(1f)
                 .clip(RoundedCornerShape(12.dp))
-                .background(if (isSelected) LightGreenBg else Color.Transparent)
+                .background(if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.1f) else Color.Transparent)
                 .border(
                     width = 2.dp,
-                    color = if (isSelected) DarkGreen else Color(0xFFE0E0E0),
+                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                     shape = RoundedCornerShape(12.dp),
                 )
                 .clickable { onSelect(option.code) }
@@ -868,7 +892,7 @@ class RegisterScreen : Screen {
                     option.label,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Medium,
-                    color = if (isSelected) DarkGreen else Color.Black,
+                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                 )
             }
         }
@@ -881,7 +905,7 @@ class RegisterScreen : Screen {
             Switch(
                 checked = checked,
                 onCheckedChange = onCheckedChange,
-                colors = SwitchDefaults.colors(checkedTrackColor = DarkGreen),
+                colors = SwitchDefaults.colors(checkedTrackColor = MaterialTheme.colorScheme.primary),
             )
         }
     }
@@ -896,7 +920,7 @@ class RegisterScreen : Screen {
             Checkbox(
                 checked = checked,
                 onCheckedChange = onCheckedChange,
-                colors = CheckboxDefaults.colors(checkedColor = DarkGreen),
+                colors = CheckboxDefaults.colors(checkedColor = MaterialTheme.colorScheme.primary),
             )
             content()
         }
@@ -908,10 +932,10 @@ class RegisterScreen : Screen {
             modifier = Modifier
                 .weight(1f)
                 .clip(RoundedCornerShape(8.dp))
-                .background(if (isSelected) DarkGreen else Color.Transparent)
+                .background(if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent)
                 .border(
                     width = 1.dp,
-                    color = if (isSelected) DarkGreen else Color(0xFFE0E0E0),
+                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                     shape = RoundedCornerShape(8.dp),
                 )
                 .clickable { onToggle() }
@@ -921,7 +945,7 @@ class RegisterScreen : Screen {
             Text(
                 text = day,
                 fontSize = 11.sp,
-                color = if (isSelected) Color.White else Color.Black,
+                color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.Medium,
             )
         }
@@ -949,8 +973,8 @@ class RegisterScreen : Screen {
             visualTransformation = visualTransformation,
             isError = isError,
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = DarkGreen,
-                focusedLabelColor = DarkGreen,
+                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                focusedLabelColor = MaterialTheme.colorScheme.primary,
             ),
         )
     }
@@ -977,8 +1001,8 @@ class RegisterScreen : Screen {
                 modifier = Modifier.fillMaxWidth().menuAnchor(),
                 shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = DarkGreen,
-                    focusedLabelColor = DarkGreen,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    focusedLabelColor = MaterialTheme.colorScheme.primary,
                 ),
             )
             ExposedDropdownMenu(

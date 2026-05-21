@@ -64,7 +64,7 @@ class HealthMetricsScreen : Screen {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White),
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
                 )
             },
             floatingActionButton = {
@@ -78,7 +78,7 @@ class HealthMetricsScreen : Screen {
                     Text("Log Today")
                 }
             },
-            containerColor = Color.White,
+            containerColor = MaterialTheme.colorScheme.surface,
         ) { padding ->
             Column(modifier = Modifier.fillMaxSize().padding(padding)) {
                 if (metrics.size >= 2) {
@@ -86,7 +86,7 @@ class HealthMetricsScreen : Screen {
                 }
                 if (metrics.isEmpty()) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text("No entries yet", color = Color.Gray)
+                        Text("No entries yet", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 } else {
                     LazyColumn(
@@ -135,7 +135,7 @@ class HealthMetricsScreen : Screen {
                 .fillMaxWidth()
                 .padding(16.dp)
                 .clip(RoundedCornerShape(12.dp))
-                .background(Bg)
+                .background(MaterialTheme.colorScheme.surfaceVariant)
                 .padding(16.dp),
         ) {
             Text("Weight trend", fontWeight = FontWeight.Bold, color = Accent, fontSize = 13.sp)
@@ -157,7 +157,7 @@ class HealthMetricsScreen : Screen {
                     drawCircle(color = Accent, radius = 6f, center = Offset(x, y))
                 }
             }
-            Text("${min.toInt()} kg – ${max.toInt()} kg", fontSize = 11.sp, color = Color.Gray)
+            Text("${min.toInt()} kg – ${max.toInt()} kg", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 
@@ -167,7 +167,7 @@ class HealthMetricsScreen : Screen {
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp))
-                .background(Bg)
+                .background(MaterialTheme.colorScheme.surfaceVariant)
                 .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
@@ -175,10 +175,10 @@ class HealthMetricsScreen : Screen {
             Text(
                 "Weight ${metric.weight} kg · BS ${metric.bloodSugar} · BP ${metric.bloodPressureSystolic}/${metric.bloodPressureDiastolic}",
                 fontSize = 12.sp,
-                color = Color.DarkGray,
+                color = MaterialTheme.colorScheme.onSurface,
             )
             if (metric.notes.isNotBlank()) {
-                Text(metric.notes, fontSize = 12.sp, color = Color.Gray)
+                Text(metric.notes, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

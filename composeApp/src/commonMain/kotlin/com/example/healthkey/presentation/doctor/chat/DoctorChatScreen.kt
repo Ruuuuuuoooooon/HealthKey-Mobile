@@ -25,10 +25,6 @@ import cafe.adriel.voyager.core.screen.Screen
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private val DoctorBlue = Color(0xFF1565C0)
-private val BotBubbleColor = Color(0xFFF0F4FF)
-private val OnlineGreen = Color(0xFF4CAF50)
-
 data class ChatMessage(
     val text: String,
     val isFromDoctor: Boolean
@@ -82,15 +78,15 @@ class DoctorChatScreen : Screen {
                                 modifier = Modifier
                                     .size(40.dp)
                                     .clip(CircleShape)
-                                    .background(DoctorBlue),
+                                    .background(MaterialTheme.colorScheme.tertiary),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text("DG", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                Text("DG", color = MaterialTheme.colorScheme.onTertiary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                             }
                             Spacer(modifier = Modifier.width(12.dp))
                             Column {
                                 Text("Dr. Gharbi", fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                                Text("Online", fontSize = 12.sp, color = OnlineGreen)
+                                Text("Online", fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
                             }
                         }
                     },
@@ -99,7 +95,7 @@ class DoctorChatScreen : Screen {
                             Icon(Icons.Default.MoreHoriz, contentDescription = "More")
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
                 )
             },
             bottomBar = {
@@ -114,7 +110,7 @@ class DoctorChatScreen : Screen {
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
-                    .background(Color.White)
+                    .background(MaterialTheme.colorScheme.background)
                     .padding(horizontal = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 contentPadding = PaddingValues(vertical = 16.dp)
@@ -129,8 +125,8 @@ class DoctorChatScreen : Screen {
     @Composable
     private fun ChatBubble(message: ChatMessage) {
         val alignment = if (message.isFromDoctor) Alignment.CenterStart else Alignment.CenterEnd
-        val bubbleColor = if (message.isFromDoctor) BotBubbleColor else DoctorBlue
-        val textColor = if (message.isFromDoctor) Color.Black else Color.White
+        val bubbleColor = if (message.isFromDoctor) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.tertiary
+        val textColor = if (message.isFromDoctor) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onTertiary
         val shape = if (message.isFromDoctor) {
             RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomStart = 2.dp, bottomEnd = 16.dp)
         } else {
@@ -159,7 +155,7 @@ class DoctorChatScreen : Screen {
     @Composable
     private fun ChatInputBar(value: String, onValueChange: (String) -> Unit, onSend: () -> Unit) {
         Surface(
-            color = Color.White,
+            color = MaterialTheme.colorScheme.surface,
             tonalElevation = 4.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -179,8 +175,8 @@ class DoctorChatScreen : Screen {
                         .heightIn(min = 48.dp),
                     shape = RoundedCornerShape(24.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color.LightGray,
-                        unfocusedBorderColor = Color(0xFFF0F0F0)
+                        focusedBorderColor = MaterialTheme.colorScheme.outline,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
                     )
                 )
                 
@@ -191,12 +187,12 @@ class DoctorChatScreen : Screen {
                     modifier = Modifier
                         .size(48.dp)
                         .clip(CircleShape)
-                        .background(DoctorBlue)
+                        .background(MaterialTheme.colorScheme.tertiary)
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.Send,
                         contentDescription = "Send",
-                        tint = Color.White,
+                        tint = MaterialTheme.colorScheme.onTertiary,
                         modifier = Modifier.size(20.dp)
                     )
                 }

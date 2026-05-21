@@ -75,10 +75,10 @@ class ConsumerProductsScreen : Screen {
                             )
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White),
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
                 )
             },
-            containerColor = ScreenBg,
+            containerColor = MaterialTheme.colorScheme.background,
         ) { paddingValues ->
             Column(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
                 FilterRow(
@@ -100,7 +100,7 @@ class ConsumerProductsScreen : Screen {
                     ) {
                         Text(
                             text = "No products found",
-                            color = Color.Gray,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 14.sp,
                         )
                     }
@@ -187,7 +187,7 @@ class ConsumerProductsScreen : Screen {
                             activeTrackColor = ConsumerGreen,
                         ),
                     )
-                    Text("Unit price: ${product.price} TND/kg", fontSize = 12.sp, color = Color.Gray)
+                    Text("Unit price: ${product.price} TND/kg", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(
                         "Total: ${(total * 100).toInt() / 100.0} TND",
                         fontSize = 16.sp,
@@ -218,7 +218,7 @@ class ConsumerProductsScreen : Screen {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Color.White)
+                .background(MaterialTheme.colorScheme.surface)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -256,7 +256,7 @@ class ConsumerProductsScreen : Screen {
                 Text(
                     text = "Organic only",
                     fontSize = 14.sp,
-                    color = Color.DarkGray,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f),
                 )
                 Switch(
@@ -279,7 +279,7 @@ class ConsumerProductsScreen : Screen {
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 6.dp),
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             border = BorderStroke(1.dp, Color(0xFFEEEEEE)),
             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         ) {
@@ -305,8 +305,8 @@ class ConsumerProductsScreen : Screen {
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    InfoChip(text = product.region, bg = ChipBg, fg = Color.DarkGray)
-                    InfoChip(text = product.method, bg = ChipBg, fg = Color.DarkGray)
+                    InfoChip(text = product.region, bg = MaterialTheme.colorScheme.surfaceVariant, fg = MaterialTheme.colorScheme.onSurfaceVariant)
+                    InfoChip(text = product.method, bg = MaterialTheme.colorScheme.surfaceVariant, fg = MaterialTheme.colorScheme.onSurfaceVariant)
                     InfoChip(text = product.nutritionalTag, bg = OrganicBg, fg = OrganicText)
                     if (product.organic) {
                         InfoChip(text = "Organic", bg = OrganicBg, fg = OrganicText)

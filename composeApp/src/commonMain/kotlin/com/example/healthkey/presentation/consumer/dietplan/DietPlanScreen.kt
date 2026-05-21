@@ -56,10 +56,10 @@ class DietPlanScreen : Screen {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White),
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
                 )
             },
-            containerColor = Color.White,
+            containerColor = MaterialTheme.colorScheme.surface,
         ) { padding ->
             val p = plan
             when {
@@ -70,7 +70,7 @@ class DietPlanScreen : Screen {
                 p == null -> Box(
                     modifier = Modifier.fillMaxSize().padding(padding),
                     contentAlignment = Alignment.Center,
-                ) { Text("No active diet plan yet", color = Color.Gray) }
+                ) { Text("No active diet plan yet", color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 else -> Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -81,7 +81,7 @@ class DietPlanScreen : Screen {
                 ) {
                     Text(p.planName.ifBlank { "Diet Plan" }, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                     val sub = listOf(p.doctorName, p.createdAt).filter { it.isNotBlank() }.joinToString(" · ")
-                    if (sub.isNotBlank()) Text(sub, fontSize = 13.sp, color = Color.Gray)
+                    if (sub.isNotBlank()) Text(sub, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
                     Spacer(Modifier.height(8.dp))
                     p.meals.forEachIndexed { i, meal ->
@@ -116,7 +116,7 @@ class DietPlanScreen : Screen {
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp))
-                .background(Bg)
+                .background(MaterialTheme.colorScheme.surfaceVariant)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {

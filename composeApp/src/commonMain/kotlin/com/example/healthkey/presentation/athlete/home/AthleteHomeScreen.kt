@@ -26,8 +26,17 @@ import androidx.compose.ui.unit.sp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import com.example.healthkey.core.AppLanguage
+import com.example.healthkey.core.LocalAppLanguage
 import com.example.healthkey.core.i18n.Greetings
-import com.example.healthkey.core.i18n.LocalLanguage
+import healthkey.composeapp.generated.resources.Res
+import healthkey.composeapp.generated.resources.find_products
+import healthkey.composeapp.generated.resources.home
+import healthkey.composeapp.generated.resources.nutrition
+import healthkey.composeapp.generated.resources.recovery_foods
+import org.jetbrains.compose.resources.stringResource
 import com.example.healthkey.data.repository.FirebaseAuthRepository
 import com.example.healthkey.presentation.athlete.wellness.WellnessScreen
 import com.example.healthkey.presentation.consumer.nutriguide.NutriGuideScreen
@@ -55,6 +64,8 @@ class AthleteHomeScreen(private val userName: String = "Khalil Mansouri") : Scre
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     override fun Content() {
+        val lang = LocalAppLanguage.current
+        val isRtl = lang == AppLanguage.ARABIC
         val navigator = LocalNavigator.currentOrThrow
         val recoveryFoods = listOf(
             RecoveryFood("Dates + Almonds", "Quick energy · Tozeur + Sfax", "Post-workout"),
@@ -68,6 +79,7 @@ class AthleteHomeScreen(private val userName: String = "Khalil Mansouri") : Scre
             ),
         )
 
+        CompositionLocalProvider(LocalLayoutDirection provides if (isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
         Scaffold(
             topBar = {
                 TopAppBar(
@@ -83,24 +95,25 @@ class AthleteHomeScreen(private val userName: String = "Khalil Mansouri") : Scre
                             }
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = AthleteTeal),
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.secondary),
                 )
             },
-            bottomBar = { AthleteBottomNavBar() }
+            bottomBar = { AthleteBottomNavBar(lang) }
         ) { paddingValues ->
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
-                    .background(Color(0xFFF8F9FA))
+                    .background(MaterialTheme.colorScheme.background)
             ) {
-                item { HeaderSection() }
-                
+                item { HeaderSection(lang) }
+
                 item {
                     Text(
-                        text = "Recovery foods",
+                        text = stringResource(Res.string.recovery_foods),
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.padding(16.dp)
                     )
                 }
@@ -108,25 +121,25 @@ class AthleteHomeScreen(private val userName: String = "Khalil Mansouri") : Scre
                 items(recoveryFoods) { food ->
                     RecoveryFoodCard(food)
                 }
-                
+
                 item { Spacer(modifier = Modifier.height(16.dp)) }
             }
+        }
         }
     }
 
     @Composable
-    private fun HeaderSection() {
+    private fun HeaderSection(lang: AppLanguage) {
         val navigator = LocalNavigator.currentOrThrow
         val user = remember { FirebaseAuthRepository() }.currentUser()
         val firstName = user?.firstName?.takeIf { it.isNotBlank() } ?: "Athlete"
         val initials = listOfNotNull(user?.firstName?.firstOrNull(), user?.lastName?.firstOrNull())
             .joinToString("") { it.uppercaseChar().toString() }
             .ifEmpty { "?" }
-        val lang = user?.language?.takeIf { it.isNotBlank() } ?: LocalLanguage.current
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(AthleteTeal)
+                .background(MaterialTheme.colorScheme.secondary)
                 .padding(bottom = 24.dp)
         ) {
             Row(
@@ -144,14 +157,14 @@ class AthleteHomeScreen(private val userName: String = "Khalil Mansouri") : Scre
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = Greetings.readyToPerform(lang, firstName),
-                        color = Color.White,
+                        text = Greetings.readyToPerform(lang.code, firstName),
+                        color = MaterialTheme.colorScheme.onSecondary,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
                         text = "Athlete · Endurance",
-                        color = Color.White.copy(alpha = 0.7f),
+                        color = MaterialTheme.colorScheme.onSecondary.copy(alpha = 0.7f),
                         fontSize = 14.sp
                     )
                 }
@@ -160,7 +173,7 @@ class AthleteHomeScreen(private val userName: String = "Khalil Mansouri") : Scre
                     Icon(
                         imageVector = Icons.Default.Person,
                         contentDescription = "Profile",
-                        tint = Color.White
+                        tint = MaterialTheme.colorScheme.onSecondary
                     )
                 }
             }
@@ -176,14 +189,14 @@ class AthleteHomeScreen(private val userName: String = "Khalil Mansouri") : Scre
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp),
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = DarkTeal),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
                 Text(
                     text = "Today's nutrition goal",
                     fontSize = 14.sp,
-                    color = Color.White.copy(alpha = 0.7f),
+                    color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.7f),
                     fontWeight = FontWeight.Medium
                 )
 
@@ -193,7 +206,7 @@ class AthleteHomeScreen(private val userName: String = "Khalil Mansouri") : Scre
                     text = "2800 kcal · 140g protein · 320g carbs",
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    color = MaterialTheme.colorScheme.onSecondaryContainer
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -204,8 +217,8 @@ class AthleteHomeScreen(private val userName: String = "Khalil Mansouri") : Scre
                         .fillMaxWidth()
                         .height(8.dp)
                         .clip(CircleShape),
-                    color = LightTeal,
-                    trackColor = Color.White.copy(alpha = 0.15f)
+                    color = MaterialTheme.colorScheme.primary, // Using primary for high contrast
+                    trackColor = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.15f)
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -213,7 +226,7 @@ class AthleteHomeScreen(private val userName: String = "Khalil Mansouri") : Scre
                 Text(
                     text = "58% reached today",
                     fontSize = 13.sp,
-                    color = LightTeal,
+                    color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -225,9 +238,10 @@ class AthleteHomeScreen(private val userName: String = "Khalil Mansouri") : Scre
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 6.dp),
+                .padding(horizontal = 16.dp, vertical = 8.dp),
             shape = RoundedCornerShape(12.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White)
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
         ) {
             Row(
                 modifier = Modifier
@@ -241,17 +255,17 @@ class AthleteHomeScreen(private val userName: String = "Khalil Mansouri") : Scre
                         text = food.title,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.Black
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = food.description,
                         fontSize = 13.sp,
-                        color = Color.Gray
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 
                 Surface(
-                    color = food.tagBg,
+                    color = food.tagColor.copy(alpha = 0.12f),
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     Text(
@@ -267,24 +281,31 @@ class AthleteHomeScreen(private val userName: String = "Khalil Mansouri") : Scre
     }
 
     @Composable
-    private fun AthleteBottomNavBar() {
+    private fun AthleteBottomNavBar(lang: AppLanguage) {
         val navigator = LocalNavigator.currentOrThrow
+        val nutritionLabel = stringResource(Res.string.nutrition)
         NavigationBar(
-            containerColor = Color.White,
+            containerColor = MaterialTheme.colorScheme.surface,
             tonalElevation = 8.dp
         ) {
+            data class AthleteNavItem(
+                val key: String,
+                val label: String,
+                val icon: androidx.compose.ui.graphics.vector.ImageVector,
+                val isActive: Boolean,
+            )
             val items = listOf(
-                Triple("Home", Icons.Default.Home, true),
-                Triple("Nutrition", Icons.Default.RestaurantMenu, false),
-                Triple("Products", Icons.Default.ShoppingBag, false),
-                Triple("AI Guide", Icons.Default.AutoAwesome, false)
+                AthleteNavItem("Home", stringResource(Res.string.home), Icons.Default.Home, true),
+                AthleteNavItem("Nutrition", nutritionLabel, Icons.Default.RestaurantMenu, false),
+                AthleteNavItem("Products", stringResource(Res.string.find_products), Icons.Default.ShoppingBag, false),
+                AthleteNavItem("AI Guide", "AI Guide", Icons.Default.AutoAwesome, false),
             )
 
-            items.forEach { (label, icon, isActive) ->
+            items.forEach { item ->
                 NavigationBarItem(
-                    selected = isActive,
+                    selected = item.isActive,
                     onClick = {
-                        when (label) {
+                        when (item.key) {
                             "Nutrition" -> navigator.push(WellnessScreen())
                             "Products"  -> navigator.push(ConsumerProductsScreen())
                             "AI Guide"  -> navigator.push(NutriGuideScreen())
@@ -293,15 +314,15 @@ class AthleteHomeScreen(private val userName: String = "Khalil Mansouri") : Scre
                     },
                     icon = {
                         Icon(
-                            imageVector = icon,
-                            contentDescription = label,
-                            tint = if (isActive) AthleteTeal else Color.Gray
+                            imageVector = item.icon,
+                            contentDescription = item.label,
+                            tint = if (item.isActive) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     },
                     label = {
                         Text(
-                            text = label,
-                            color = if (isActive) AthleteTeal else Color.Gray,
+                            text = item.label,
+                            color = if (item.isActive) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 12.sp
                         )
                     },

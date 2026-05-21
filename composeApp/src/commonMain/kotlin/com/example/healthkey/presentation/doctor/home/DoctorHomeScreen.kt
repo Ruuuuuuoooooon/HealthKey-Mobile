@@ -10,10 +10,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -27,9 +29,24 @@ import androidx.compose.foundation.clickable
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import com.example.healthkey.core.AppLanguage
+import com.example.healthkey.core.LocalAppLanguage
 import com.example.healthkey.core.i18n.Greetings
-import com.example.healthkey.core.i18n.LocalLanguage
+import healthkey.composeapp.generated.resources.Res
+import healthkey.composeapp.generated.resources.appointments
+import healthkey.composeapp.generated.resources.done
+import healthkey.composeapp.generated.resources.due
+import healthkey.composeapp.generated.resources.home
+import healthkey.composeapp.generated.resources.later
+import healthkey.composeapp.generated.resources.messages
+import healthkey.composeapp.generated.resources.patients
+import healthkey.composeapp.generated.resources.todays_patients
+import org.jetbrains.compose.resources.stringResource
 import com.example.healthkey.data.repository.FirebaseAuthRepository
+import com.example.healthkey.core.search.SearchScreen
+import com.example.healthkey.presentation.doctor.appointments.DoctorAppointmentsScreen
 import com.example.healthkey.presentation.doctor.chat.DoctorChatScreen
 import com.example.healthkey.presentation.doctor.medassist.MedAssistScreen
 import com.example.healthkey.presentation.doctor.messages.DoctorMessagesScreen
@@ -37,12 +54,9 @@ import com.example.healthkey.presentation.doctor.patients.DoctorPatientsScreen
 import com.example.healthkey.presentation.shared.components.HeaderAvatar
 import com.example.healthkey.presentation.shared.profile.ProfileScreen
 
-private val DoctorBlue = Color(0xFF1565C0)
 private val StatusDue = Color(0xFF1976D2)
 private val StatusDone = Color(0xFF4CAF50)
 private val StatusLater = Color(0xFFFFB300)
-private val AlertAmber = Color(0xFFFFF8E1)
-private val AlertBorder = Color(0xFFFFD54F)
 
 data class Appointment(
     val initials: String,
@@ -64,12 +78,19 @@ class DoctorHomeScreen(private val doctorName: String = "Dr. Gharbi") : Screen {
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     override fun Content() {
+        val lang = LocalAppLanguage.current
+        val isRtl = lang == AppLanguage.ARABIC
         val navigator = LocalNavigator.currentOrThrow
 
+        val dueLabel = stringResource(Res.string.due)
+        val doneLabel = stringResource(Res.string.done)
+        val laterLabel = stringResource(Res.string.later)
+        val todaysAppointments = stringResource(Res.string.todays_patients)
+
         val appointments = listOf(
-            Appointment("AS", Color(0xFFBBDEFB), "Ahmed Ben Salem", "Diabetes", "9:30 AM", "Due", StatusDue),
-            Appointment("FT", Color(0xFFC8E6C9), "Fatma Trabelsi", "Hypertension", "11:00 AM", "Done", StatusDone),
-            Appointment("MN", Color(0xFFFFF9C4), "Mohamed Nouri", "Anemia", "2:00 PM", "Later", StatusLater)
+            Appointment("AS", Color(0xFFBBDEFB), "Ahmed Ben Salem", "Diabetes", "9:30 AM", dueLabel, StatusDue),
+            Appointment("FT", Color(0xFFC8E6C9), "Fatma Trabelsi", "Hypertension", "11:00 AM", doneLabel, StatusDone),
+            Appointment("MN", Color(0xFFFFF9C4), "Mohamed Nouri", "Anemia", "2:00 PM", laterLabel, StatusLater)
         )
 
         val alerts = listOf(
@@ -77,40 +98,42 @@ class DoctorHomeScreen(private val doctorName: String = "Dr. Gharbi") : Screen {
             PatientAlert("Sonia Mejri", "Hypertension", "Missed medication alert")
         )
 
-        Scaffold(
-            bottomBar = { DoctorBottomNavBar() }
-        ) { paddingValues ->
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .background(Color(0xFFF8F9FA))
-            ) {
-                item { HeaderSection() }
+        CompositionLocalProvider(LocalLayoutDirection provides if (isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+            Scaffold(
+                bottomBar = { DoctorBottomNavBar(lang) }
+            ) { paddingValues ->
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues)
+                        .background(MaterialTheme.colorScheme.background)
+                ) {
+                    item { HeaderSection(lang) }
 
-                item {
-                    SectionTitle("Today's appointments")
+                    item {
+                        SectionTitle(todaysAppointments)
+                    }
+
+                    items(appointments) { appointment ->
+                        AppointmentRow(appointment, onClick = { navigator.push(DoctorChatScreen()) })
+                    }
+
+                    item {
+                        SectionTitle("Patient alerts")
+                    }
+
+                    items(alerts) { alert ->
+                        AlertCard(alert)
+                    }
+
+                    item { Spacer(modifier = Modifier.height(16.dp)) }
                 }
-
-                items(appointments) { appointment ->
-                    AppointmentRow(appointment, onClick = { navigator.push(DoctorChatScreen()) })
-                }
-
-                item {
-                    SectionTitle("Patient alerts")
-                }
-
-                items(alerts) { alert ->
-                    AlertCard(alert)
-                }
-
-                item { Spacer(modifier = Modifier.height(16.dp)) }
             }
         }
     }
 
     @Composable
-    private fun HeaderSection() {
+    private fun HeaderSection(lang: AppLanguage) {
         val navigator = LocalNavigator.currentOrThrow
         val user = remember { FirebaseAuthRepository() }.currentUser()
         val lastName = user?.lastName?.takeIf { it.isNotBlank() } ?: "Doctor"
@@ -118,11 +141,10 @@ class DoctorHomeScreen(private val doctorName: String = "Dr. Gharbi") : Screen {
             .joinToString("") { it.uppercaseChar().toString() }
             .ifEmpty { "?" }
         val subtitle = user?.doctorType?.takeIf { it.isNotBlank() } ?: "General Practitioner"
-        val lang = user?.language?.takeIf { it.isNotBlank() } ?: LocalLanguage.current
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(DoctorBlue)
+                .background(MaterialTheme.colorScheme.tertiary)
                 .padding(24.dp)
         ) {
             Row(
@@ -138,23 +160,30 @@ class DoctorHomeScreen(private val doctorName: String = "Dr. Gharbi") : Screen {
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = Greetings.goodMorning(lang, "Dr. $lastName"),
-                        color = Color.White,
+                        text = Greetings.goodMorning(lang.code, "Dr. $lastName"),
+                        color = MaterialTheme.colorScheme.onTertiary,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
                         text = subtitle,
-                        color = Color.White.copy(alpha = 0.7f),
+                        color = MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.7f),
                         fontSize = 14.sp
                     )
                 }
 
+                IconButton(onClick = { navigator.push(SearchScreen()) }) {
+                    Icon(
+                        imageVector = Icons.Default.Search,
+                        contentDescription = "Search",
+                        tint = MaterialTheme.colorScheme.onTertiary
+                    )
+                }
                 IconButton(onClick = { navigator.push(ProfileScreen()) }) {
                     Icon(
                         imageVector = Icons.Default.Person,
                         contentDescription = "Profile",
-                        tint = Color.White
+                        tint = MaterialTheme.colorScheme.onTertiary
                     )
                 }
             }
@@ -177,12 +206,12 @@ class DoctorHomeScreen(private val doctorName: String = "Dr. Gharbi") : Screen {
         Column(
             modifier = modifier
                 .clip(RoundedCornerShape(12.dp))
-                .background(Color.White.copy(alpha = 0.1f))
+                .background(MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.1f))
                 .padding(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(text = label, color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
-            Text(text = value, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text(text = label, color = MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.6f), fontSize = 12.sp)
+            Text(text = value, color = MaterialTheme.colorScheme.onTertiary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         }
     }
 
@@ -204,7 +233,7 @@ class DoctorHomeScreen(private val doctorName: String = "Dr. Gharbi") : Screen {
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 4.dp),
             shape = RoundedCornerShape(12.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White)
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
         ) {
             Row(
                 modifier = Modifier.padding(12.dp),
@@ -214,12 +243,12 @@ class DoctorHomeScreen(private val doctorName: String = "Dr. Gharbi") : Screen {
                     modifier = Modifier
                         .size(40.dp)
                         .clip(CircleShape)
-                        .background(appointment.avatarColor),
+                        .background(appointment.avatarColor.copy(alpha = 0.2f)),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = appointment.initials,
-                        color = Color.DarkGray,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp
                     )
@@ -228,11 +257,16 @@ class DoctorHomeScreen(private val doctorName: String = "Dr. Gharbi") : Screen {
                 Spacer(modifier = Modifier.width(12.dp))
 
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(text = appointment.name, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text(
+                        text = appointment.name,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 15.sp,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
                     Text(
                         text = "${appointment.condition} · ${appointment.time}",
                         fontSize = 13.sp,
-                        color = Color.Gray
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
@@ -258,64 +292,72 @@ class DoctorHomeScreen(private val doctorName: String = "Dr. Gharbi") : Screen {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 6.dp)
-                .border(1.dp, AlertBorder, RoundedCornerShape(12.dp)),
+                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)),
             shape = RoundedCornerShape(12.dp),
-            colors = CardDefaults.cardColors(containerColor = AlertAmber)
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
         ) {
             Row(modifier = Modifier.padding(16.dp)) {
                 Icon(
                     imageVector = Icons.Default.Warning,
                     contentDescription = null,
-                    tint = StatusLater,
+                    tint = MaterialTheme.colorScheme.error,
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {
-                    Text(text = alert.name, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.Black)
-                    Text(text = alert.condition, fontSize = 13.sp, color = Color.DarkGray)
+                    Text(text = alert.name, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = MaterialTheme.colorScheme.onErrorContainer)
+                    Text(text = alert.condition, fontSize = 13.sp, color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.8f))
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text(text = alert.note, fontSize = 13.sp, color = Color.Gray)
+                    Text(text = alert.note, fontSize = 13.sp, color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.6f))
                 }
             }
         }
     }
 
     @Composable
-    private fun DoctorBottomNavBar() {
+    private fun DoctorBottomNavBar(lang: AppLanguage) {
         val navigator = LocalNavigator.currentOrThrow
         NavigationBar(
-            containerColor = Color.White,
+            containerColor = MaterialTheme.colorScheme.surface,
             tonalElevation = 8.dp
         ) {
+            data class DoctorNavItem(
+                val key: String,
+                val label: String,
+                val icon: androidx.compose.ui.graphics.vector.ImageVector,
+                val isActive: Boolean,
+            )
             val items = listOf(
-                Triple("Home", Icons.Default.Home, true),
-                Triple("Patients", Icons.Default.People, false),
-                Triple("MedAssist", Icons.Default.AutoAwesome, false),
-                Triple("Messages", Icons.AutoMirrored.Filled.Chat, false)
+                DoctorNavItem("Home", stringResource(Res.string.home), Icons.Default.Home, true),
+                DoctorNavItem("Patients", stringResource(Res.string.patients), Icons.Default.People, false),
+                DoctorNavItem("Appointments", stringResource(Res.string.appointments), Icons.Default.CalendarMonth, false),
+                DoctorNavItem("MedAssist", "MedAssist", Icons.Default.AutoAwesome, false),
+                DoctorNavItem("Messages", stringResource(Res.string.messages), Icons.AutoMirrored.Filled.Chat, false),
             )
 
-            items.forEach { (label, icon, isActive) ->
+            items.forEach { item ->
                 NavigationBarItem(
-                    selected = isActive,
+                    selected = item.isActive,
                     onClick = {
-                        when (label) {
-                            "Patients"  -> navigator.push(DoctorPatientsScreen())
-                            "MedAssist" -> navigator.push(MedAssistScreen())
-                            "Messages"  -> navigator.push(DoctorMessagesScreen())
-                            else        -> { }
+                        when (item.key) {
+                            "Patients"     -> navigator.push(DoctorPatientsScreen())
+                            "Appointments" -> navigator.push(DoctorAppointmentsScreen())
+                            "MedAssist"    -> navigator.push(MedAssistScreen())
+                            "Messages"     -> navigator.push(DoctorMessagesScreen())
+                            else           -> { }
                         }
                     },
                     icon = {
                         Icon(
-                            imageVector = icon,
-                            contentDescription = label,
-                            tint = if (isActive) DoctorBlue else Color.Gray
+                            imageVector = item.icon,
+                            contentDescription = item.label,
+                            tint = if (item.isActive) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     },
                     label = {
                         Text(
-                            text = label,
-                            color = if (isActive) DoctorBlue else Color.Gray,
+                            text = item.label,
+                            color = if (item.isActive) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 12.sp
                         )
                     },

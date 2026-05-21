@@ -71,10 +71,10 @@ class WellnessScreen : Screen {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White),
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
                 )
             },
-            containerColor = Color.White,
+            containerColor = MaterialTheme.colorScheme.background,
         ) { paddingValues ->
             LazyColumn(
                 modifier = Modifier
@@ -98,7 +98,7 @@ class WellnessScreen : Screen {
                         StatCard(
                             modifier = Modifier.weight(1f),
                             value = "7d",
-                            valueColor = Color.Black,
+                            valueColor = MaterialTheme.colorScheme.onSurface,
                             label = "Streak",
                         )
                     }
@@ -110,6 +110,7 @@ class WellnessScreen : Screen {
                             text = "Today's meal plan",
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onBackground,
                             modifier = Modifier.padding(bottom = 12.dp),
                         )
                         meals.forEachIndexed { index, meal ->
@@ -117,7 +118,7 @@ class WellnessScreen : Screen {
                             if (index < meals.size - 1) {
                                 HorizontalDivider(
                                     modifier = Modifier.padding(vertical = 12.dp),
-                                    color = DividerColor,
+                                    color = MaterialTheme.colorScheme.outlineVariant,
                                 )
                             }
                         }
@@ -130,6 +131,7 @@ class WellnessScreen : Screen {
                             text = "Macros today",
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onBackground,
                             modifier = Modifier.padding(bottom = 12.dp),
                         )
                         macros.forEachIndexed { index, macro ->
@@ -149,7 +151,7 @@ class WellnessScreen : Screen {
                             .height(52.dp),
                         shape = RoundedCornerShape(12.dp),
                         border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(width = 1.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = AthleteTeal),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.secondary),
                     ) {
                         Text(
                             text = "Ask NutriGuide for alternatives",
@@ -167,7 +169,7 @@ class WellnessScreen : Screen {
         Card(
             modifier = modifier,
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFFF8F9FA)),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         ) {
             Column(
@@ -175,7 +177,7 @@ class WellnessScreen : Screen {
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(text = value, color = valueColor, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                Text(text = label, color = Color.Gray, fontSize = 12.sp)
+                Text(text = label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
             }
         }
     }
@@ -188,7 +190,7 @@ class WellnessScreen : Screen {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(text = meal.type, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                Text(text = meal.type, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurface)
                 Surface(
                     color = meal.statusColor.copy(alpha = 0.12f),
                     shape = RoundedCornerShape(8.dp),
@@ -213,13 +215,13 @@ class WellnessScreen : Screen {
                 Text(
                     text = meal.description,
                     fontSize = 14.sp,
-                    color = Color.DarkGray,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
                 )
                 Text(
                     text = "${meal.kcal} kcal",
                     fontSize = 13.sp,
-                    color = Color.Gray,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontWeight = FontWeight.Medium,
                 )
             }
@@ -233,11 +235,11 @@ class WellnessScreen : Screen {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Text(text = macro.name, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(text = macro.name, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                 Text(
                     text = "${macro.current}g / ${macro.target}g",
                     fontSize = 13.sp,
-                    color = Color.Gray,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Spacer(Modifier.height(8.dp))
@@ -247,8 +249,8 @@ class WellnessScreen : Screen {
                     .fillMaxWidth()
                     .height(8.dp)
                     .clip(CircleShape),
-                color = AthleteTeal,
-                trackColor = ProgressTrack,
+                color = MaterialTheme.colorScheme.secondary,
+                trackColor = MaterialTheme.colorScheme.outlineVariant,
             )
         }
     }

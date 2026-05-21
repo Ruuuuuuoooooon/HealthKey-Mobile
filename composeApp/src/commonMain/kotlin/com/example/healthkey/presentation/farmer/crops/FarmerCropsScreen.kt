@@ -87,7 +87,7 @@ class FarmerCropsScreen : Screen {
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding)
-                    .background(Color(0xFFF8F9FA)),
+                    .background(MaterialTheme.colorScheme.background),
                 contentPadding = PaddingValues(top = 8.dp, bottom = 8.dp),
             ) {
                 items(farmers) { farmer ->
@@ -219,7 +219,7 @@ private fun FarmerCropCard(farmer: FarmerEntry) {
             .fillMaxWidth()
             .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -232,7 +232,7 @@ private fun FarmerCropCard(farmer: FarmerEntry) {
                     text = farmer.name,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF1A1A1A),
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
                 if (farmer.organic) {
                     Surface(
@@ -274,7 +274,7 @@ private fun FarmerCropCard(farmer: FarmerEntry) {
 @Composable
 private fun InfoChip(text: String) {
     Surface(
-        color = Color(0xFFF0F4F0),
+        color = MaterialTheme.colorScheme.surfaceVariant,
         shape = RoundedCornerShape(6.dp),
     ) {
         Text(
@@ -289,7 +289,7 @@ private fun InfoChip(text: String) {
 @Composable
 private fun LabelValue(label: String, value: String) {
     Column {
-        Text(text = label, fontSize = 11.sp, color = Color.Gray)
-        Text(text = value, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF1A1A1A))
+        Text(text = label, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(text = value, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
     }
 }

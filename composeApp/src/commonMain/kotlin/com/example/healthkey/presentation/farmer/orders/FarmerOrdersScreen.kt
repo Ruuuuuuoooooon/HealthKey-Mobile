@@ -66,10 +66,10 @@ class FarmerOrdersScreen : Screen {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White),
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
                 )
             },
-            containerColor = Color.White,
+            containerColor = MaterialTheme.colorScheme.surface,
         ) { padding ->
             Column(modifier = Modifier.fillMaxSize().padding(padding)) {
                 Column(
@@ -84,21 +84,21 @@ class FarmerOrdersScreen : Screen {
                     Text("${monthRevenue.toInt()} TND", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
                 }
 
-                TabRow(selectedTabIndex = selectedTab, containerColor = Color.White) {
+                TabRow(selectedTabIndex = selectedTab, containerColor = MaterialTheme.colorScheme.surface) {
                     tabs.forEachIndexed { i, label ->
                         Tab(
                             selected = selectedTab == i,
                             onClick = { selectedTab = i },
                             text = { Text(label, fontWeight = FontWeight.Bold) },
                             selectedContentColor = FarmerGreen,
-                            unselectedContentColor = Color.Gray,
+                            unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
 
                 if (visible.isEmpty()) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text("No orders", color = Color.Gray)
+                        Text("No orders", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 } else {
                     LazyColumn(
@@ -144,7 +144,7 @@ class FarmerOrdersScreen : Screen {
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp))
-                .background(Bg)
+                .background(MaterialTheme.colorScheme.surfaceVariant)
                 .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
@@ -152,10 +152,10 @@ class FarmerOrdersScreen : Screen {
             Text(
                 "${order.productName} · ${order.quantityKg} kg · ${order.totalPrice} TND",
                 fontSize = 13.sp,
-                color = Color.DarkGray,
+                color = MaterialTheme.colorScheme.onSurface,
             )
             if (order.createdAt.isNotBlank()) {
-                Text(order.createdAt, fontSize = 11.sp, color = Color.Gray)
+                Text(order.createdAt, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Text(
                 "Status: ${order.status}",

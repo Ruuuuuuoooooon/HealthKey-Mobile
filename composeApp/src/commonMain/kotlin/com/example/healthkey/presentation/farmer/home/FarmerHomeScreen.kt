@@ -12,6 +12,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Grass
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Receipt
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.runtime.*
@@ -25,16 +27,28 @@ import androidx.compose.ui.unit.sp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import com.example.healthkey.core.AppLanguage
+import com.example.healthkey.core.LocalAppLanguage
 import com.example.healthkey.core.i18n.Greetings
-import com.example.healthkey.core.i18n.LocalLanguage
+import healthkey.composeapp.generated.resources.Res
+import healthkey.composeapp.generated.resources.coming_soon
+import healthkey.composeapp.generated.resources.crops
+import healthkey.composeapp.generated.resources.home
+import healthkey.composeapp.generated.resources.in_season
+import healthkey.composeapp.generated.resources.market
+import healthkey.composeapp.generated.resources.my_crops
+import org.jetbrains.compose.resources.stringResource
 import com.example.healthkey.data.repository.FirebaseAuthRepository
+import com.example.healthkey.core.search.SearchScreen
 import com.example.healthkey.presentation.farmer.crops.FarmerCropsScreen
 import com.example.healthkey.presentation.farmer.earth2.Earth2Screen
 import com.example.healthkey.presentation.farmer.market.FarmerMarketScreen
+import com.example.healthkey.presentation.farmer.orders.FarmerOrdersScreen
 import com.example.healthkey.presentation.shared.components.HeaderAvatar
 import com.example.healthkey.presentation.shared.profile.ProfileScreen
 
-private val DarkGreen = Color(0xFF1B4332)
 private val SeasonGreen = Color(0xFF4CAF50)
 private val SoonAmber = Color(0xFFFFB300)
 
@@ -50,43 +64,47 @@ class FarmerHomeScreen(private val userName: String = "Mohamed Khelifi") : Scree
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     override fun Content() {
+        val lang = LocalAppLanguage.current
+        val isRtl = lang == AppLanguage.ARABIC
         val crops = listOf(
             CropData("Tomatoes", "450kg", "1.8 TND/kg", 0.72f, false),
             CropData("Clementines", "280kg", "2.4 TND/kg", 0.45f, false),
             CropData("Artichokes", "120kg", "3.2 TND/kg", 0.25f, true)
         )
 
-        Scaffold(
-            bottomBar = { FarmerBottomNavBar() }
-        ) { paddingValues ->
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .background(Color(0xFFF8F9FA))
-            ) {
-                item { HeaderSection() }
-                
-                item {
-                    Text(
-                        text = "My Crops",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(16.dp)
-                    )
-                }
+        CompositionLocalProvider(LocalLayoutDirection provides if (isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+            Scaffold(
+                bottomBar = { FarmerBottomNavBar(lang) }
+            ) { paddingValues ->
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues)
+                        .background(MaterialTheme.colorScheme.background)
+                ) {
+                    item { HeaderSection(lang) }
 
-                items(crops) { crop ->
-                    CropCard(crop)
+                    item {
+                        Text(
+                            text = stringResource(Res.string.my_crops),
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(16.dp)
+                        )
+                    }
+
+                    items(crops) { crop ->
+                        CropCard(crop, lang)
+                    }
+
+                    item { Spacer(modifier = Modifier.height(16.dp)) }
                 }
-                
-                item { Spacer(modifier = Modifier.height(16.dp)) }
             }
         }
     }
 
     @Composable
-    private fun HeaderSection() {
+    private fun HeaderSection(lang: AppLanguage) {
         val navigator = LocalNavigator.currentOrThrow
         val user = remember { FirebaseAuthRepository() }.currentUser()
         val firstName = user?.firstName?.takeIf { it.isNotBlank() } ?: "Farmer"
@@ -97,11 +115,10 @@ class FarmerHomeScreen(private val userName: String = "Mohamed Khelifi") : Scree
             .filter { it.isNotBlank() }
             .joinToString(" · ")
             .ifEmpty { "Tunisian farms" }
-        val lang = user?.language?.takeIf { it.isNotBlank() } ?: LocalLanguage.current
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(DarkGreen)
+                .background(MaterialTheme.colorScheme.primary)
                 .padding(24.dp)
         ) {
             Row(
@@ -117,23 +134,30 @@ class FarmerHomeScreen(private val userName: String = "Mohamed Khelifi") : Scree
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = Greetings.goodMorning(lang, firstName),
-                        color = Color.White,
+                        text = Greetings.goodMorning(lang.code, firstName),
+                        color = MaterialTheme.colorScheme.onPrimary,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
                         text = subtitle,
-                        color = Color.White.copy(alpha = 0.7f),
+                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
                         fontSize = 14.sp
                     )
                 }
 
+                IconButton(onClick = { navigator.push(SearchScreen()) }) {
+                    Icon(
+                        imageVector = Icons.Default.Search,
+                        contentDescription = "Search",
+                        tint = MaterialTheme.colorScheme.onPrimary
+                    )
+                }
                 IconButton(onClick = { navigator.push(ProfileScreen()) }) {
                     Icon(
                         imageVector = Icons.Default.Person,
                         contentDescription = "Profile",
-                        tint = Color.White
+                        tint = MaterialTheme.colorScheme.onPrimary
                     )
                 }
             }
@@ -156,23 +180,25 @@ class FarmerHomeScreen(private val userName: String = "Mohamed Khelifi") : Scree
         Column(
             modifier = modifier
                 .clip(RoundedCornerShape(12.dp))
-                .background(Color.White.copy(alpha = 0.1f))
+                .background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.1f))
                 .padding(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(text = label, color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
-            Text(text = value, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text(text = label, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.6f), fontSize = 12.sp)
+            Text(text = value, color = MaterialTheme.colorScheme.onPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         }
     }
 
     @Composable
-    private fun CropCard(crop: CropData) {
+    private fun CropCard(crop: CropData, lang: AppLanguage) {
+        val inSeason = stringResource(Res.string.in_season)
+        val comingSoon = stringResource(Res.string.coming_soon)
         Card(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
@@ -184,15 +210,16 @@ class FarmerHomeScreen(private val userName: String = "Mohamed Khelifi") : Scree
                     Text(
                         text = crop.name,
                         fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
-                    
+
                     Surface(
                         color = if (crop.isComingSoon) SoonAmber.copy(alpha = 0.1f) else SeasonGreen.copy(alpha = 0.1f),
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Text(
-                            text = if (crop.isComingSoon) "Coming Soon" else "In Season",
+                            text = if (crop.isComingSoon) comingSoon else inSeason,
                             color = if (crop.isComingSoon) SoonAmber else SeasonGreen,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
@@ -204,8 +231,8 @@ class FarmerHomeScreen(private val userName: String = "Mohamed Khelifi") : Scree
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(text = crop.weight, fontSize = 14.sp, color = Color.Gray)
-                    Text(text = crop.price, fontSize = 14.sp, color = DarkGreen, fontWeight = FontWeight.Bold)
+                    Text(text = crop.weight, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(text = crop.price, fontSize = 14.sp, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -216,15 +243,15 @@ class FarmerHomeScreen(private val userName: String = "Mohamed Khelifi") : Scree
                         .fillMaxWidth()
                         .height(8.dp)
                         .clip(CircleShape),
-                    color = if (crop.isComingSoon) SoonAmber else DarkGreen,
-                    trackColor = Color(0xFFEEEEEE)
+                    color = if (crop.isComingSoon) SoonAmber else MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.outlineVariant
                 )
                 
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = "${(crop.progress * 100).toInt()}% Ready",
                     fontSize = 11.sp,
-                    color = Color.Gray,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.align(Alignment.End)
                 )
             }
@@ -232,32 +259,40 @@ class FarmerHomeScreen(private val userName: String = "Mohamed Khelifi") : Scree
     }
 
     @Composable
-    private fun FarmerBottomNavBar() {
+    private fun FarmerBottomNavBar(lang: AppLanguage) {
         val navigator = LocalNavigator.currentOrThrow
         NavigationBar(
-            containerColor = Color.White,
+            containerColor = MaterialTheme.colorScheme.surface,
             tonalElevation = 8.dp
         ) {
+            data class FarmerNavItem(
+                val key: String,
+                val label: String,
+                val icon: androidx.compose.ui.graphics.vector.ImageVector,
+                val isActive: Boolean,
+            )
             val items = listOf(
-                Triple("Home", Icons.Default.Home, true),
-                Triple("Crops", Icons.Default.Grass, false),
-                Triple("Market", Icons.Default.Storefront, false),
-                Triple("Earth2", Icons.Default.Public, false)
+                FarmerNavItem("Home", stringResource(Res.string.home), Icons.Default.Home, true),
+                FarmerNavItem("Crops", stringResource(Res.string.crops), Icons.Default.Grass, false),
+                FarmerNavItem("Market", stringResource(Res.string.market), Icons.Default.Storefront, false),
+                FarmerNavItem("Orders", "Orders", Icons.Default.Receipt, false),
+                FarmerNavItem("Earth2", "Earth2", Icons.Default.Public, false),
             )
 
-            items.forEach { (label, icon, isActive) ->
+            items.forEach { item ->
                 NavigationBarItem(
-                    selected = isActive,
+                    selected = item.isActive,
                     onClick = {
-                        when (label) {
+                        when (item.key) {
                             "Crops"  -> navigator.push(FarmerMarketScreen())
                             "Market" -> navigator.push(FarmerCropsScreen())
+                            "Orders" -> navigator.push(FarmerOrdersScreen())
                             "Earth2" -> navigator.push(Earth2Screen())
                         }
                     },
                     icon = {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            if (isActive) {
+                            if (item.isActive) {
                                 Box(
                                     modifier = Modifier
                                         .size(4.dp)
@@ -267,16 +302,16 @@ class FarmerHomeScreen(private val userName: String = "Mohamed Khelifi") : Scree
                                 Spacer(modifier = Modifier.height(4.dp))
                             }
                             Icon(
-                                imageVector = icon,
-                                contentDescription = label,
-                                tint = if (isActive) DarkGreen else Color.Gray
+                                imageVector = item.icon,
+                                contentDescription = item.label,
+                                tint = if (item.isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     },
                     label = {
                         Text(
-                            text = label,
-                            color = if (isActive) DarkGreen else Color.Gray,
+                            text = item.label,
+                            color = if (item.isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 12.sp
                         )
                     },

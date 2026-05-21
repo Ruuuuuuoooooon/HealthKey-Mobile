@@ -95,7 +95,7 @@ class FarmerMarketScreen : Screen {
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding)
-                    .background(Color(0xFFF8F9FA)),
+                    .background(MaterialTheme.colorScheme.background),
                 contentPadding = PaddingValues(top = 8.dp, bottom = 8.dp),
             ) {
                 if (listedProducts.isNotEmpty()) {
@@ -116,7 +116,7 @@ class FarmerMarketScreen : Screen {
                             text = "Market Demand",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF1A1A1A),
+                            color = MaterialTheme.colorScheme.onBackground,
                             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 0.dp),
                         )
                     }
@@ -125,7 +125,7 @@ class FarmerMarketScreen : Screen {
                     Text(
                         text = "Patient demand by condition — updated daily",
                         fontSize = 13.sp,
-                        color = Color.Gray,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
                     )
                 }
@@ -212,7 +212,7 @@ private fun ListedProductCard(product: ListedProduct) {
             .fillMaxWidth()
             .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
     ) {
         Row(
@@ -227,11 +227,11 @@ private fun ListedProductCard(product: ListedProduct) {
                     text = product.cropName,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF1A1A1A),
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
                 Spacer(Modifier.height(4.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("${product.quantityKg.toInt()} kg", fontSize = 13.sp, color = Color.Gray)
+                    Text("${product.quantityKg.toInt()} kg", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(
                         "${product.priceTnd} TND/kg",
                         fontSize = 13.sp,
@@ -266,7 +266,7 @@ private fun DemandCard(entry: DemandEntry) {
             .fillMaxWidth()
             .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -279,7 +279,7 @@ private fun DemandCard(entry: DemandEntry) {
                     text = entry.product,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF1A1A1A),
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
                 Surface(
                     color = accentColor.copy(alpha = 0.1f),
@@ -304,7 +304,7 @@ private fun DemandCard(entry: DemandEntry) {
                     .height(8.dp)
                     .clip(CircleShape),
                 color = accentColor,
-                trackColor = Color(0xFFEEEEEE),
+                trackColor = MaterialTheme.colorScheme.surfaceVariant,
             )
 
             Spacer(Modifier.height(8.dp))
@@ -320,7 +320,7 @@ private fun DemandCard(entry: DemandEntry) {
                 Text(
                     text = "${entry.patients} patients",
                     fontSize = 13.sp,
-                    color = Color.Gray,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }

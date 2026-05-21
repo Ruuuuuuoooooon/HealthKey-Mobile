@@ -60,7 +60,7 @@ class MedicationScreen : Screen {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White),
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
                 )
             },
             floatingActionButton = {
@@ -70,11 +70,11 @@ class MedicationScreen : Screen {
                     contentColor = Color.White,
                 ) { Icon(Icons.Default.Add, contentDescription = "Add medication") }
             },
-            containerColor = Color.White,
+            containerColor = MaterialTheme.colorScheme.surface,
         ) { padding ->
             if (meds.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                    Text("No medications yet", color = Color.Gray)
+                    Text("No medications yet", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             } else {
                 LazyColumn(
@@ -123,14 +123,14 @@ class MedicationScreen : Screen {
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp))
-                .background(Bg)
+                .background(MaterialTheme.colorScheme.surfaceVariant)
                 .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(med.name, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                    Text("${med.dosage} · ${med.frequency}", fontSize = 12.sp, color = Color.Gray)
+                    Text("${med.dosage} · ${med.frequency}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (med.times.isNotEmpty()) {
                         Text("Times: ${med.times.joinToString(", ")}", fontSize = 11.sp, color = Accent)
                     }

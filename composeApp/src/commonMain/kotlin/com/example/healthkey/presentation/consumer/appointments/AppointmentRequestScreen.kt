@@ -67,10 +67,10 @@ class AppointmentRequestScreen : Screen {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White),
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
                 )
             },
-            containerColor = Color.White,
+            containerColor = MaterialTheme.colorScheme.surface,
         ) { padding ->
             Column(
                 modifier = Modifier
@@ -80,9 +80,9 @@ class AppointmentRequestScreen : Screen {
                     .padding(horizontal = 24.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text("Select doctor", fontSize = 14.sp, color = Color.Gray)
+                Text("Select doctor", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (doctors.isEmpty()) {
-                    Text("Loading doctors…", fontSize = 13.sp, color = Color.Gray)
+                    Text("Loading doctors…", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
                     doctors.forEach { doc ->
                         val isSelected = doc.uid == selectedDoctor?.uid
@@ -110,7 +110,7 @@ class AppointmentRequestScreen : Screen {
                                     .filter { it.isNotBlank() }
                                     .joinToString(" · ")
                                 if (sub.isNotBlank()) {
-                                    Text(sub, fontSize = 12.sp, color = Color.Gray)
+                                    Text(sub, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                             RadioButton(

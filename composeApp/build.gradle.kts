@@ -34,6 +34,7 @@ kotlin {
             implementation("com.google.firebase:firebase-auth-ktx:22.3.1")
             implementation("com.google.firebase:firebase-firestore-ktx:24.10.3")
             implementation("com.google.firebase:firebase-storage-ktx:20.3.0")
+            implementation("com.google.firebase:firebase-messaging-ktx:23.4.1")
             implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
             implementation("io.coil-kt.coil3:coil-compose-android:3.0.4")
             implementation("io.coil-kt.coil3:coil-network-okhttp:3.0.4")
@@ -54,6 +55,7 @@ kotlin {
             implementation(libs.firebase.auth)
             implementation(libs.firebase.firestore)
             implementation("io.coil-kt.coil3:coil-compose:3.0.4")
+            implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

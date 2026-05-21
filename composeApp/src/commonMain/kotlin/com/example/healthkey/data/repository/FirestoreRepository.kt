@@ -1,6 +1,8 @@
 package com.example.healthkey.data.repository
 
 import com.example.healthkey.core.storage.uploadProfilePhotoToStorage
+import com.example.healthkey.data.local.OfflineCacheHolder
+import com.example.healthkey.data.local.OfflineState
 import com.example.healthkey.data.model.Appointment
 import com.example.healthkey.data.model.DietPlan
 import com.example.healthkey.data.model.Farmer
@@ -325,14 +327,20 @@ private fun DocumentSnapshot.toMedication(): Medication {
 
 class FirestoreRepository {
     private val db = Firebase.firestore
+    private val cache get() = OfflineCacheHolder.cache
 
     suspend fun getFarmers(): List<Farmer> = try {
-        db.collection("farmers").get().documents.map { it.toFarmer() }
+        val data = db.collection("farmers").get().documents.map { it.toFarmer() }
+        if (data.isNotEmpty()) cache.saveFarmers(data)
+        OfflineState.markOffline(false)
+        data
     } catch (e: Exception) {
-        emptyList()
+        val cached = cache.loadFarmers()
+        if (cached.isNotEmpty()) OfflineState.markOffline(true)
+        cached
     }
 
-    suspend fun addFarmer(farmer: Farmer) {
+    suspend fun addFarmer(farmer: Farmer): Result<Unit> = runCatching {
         db.collection("farmers").document(farmer.id).set(
             FarmerDto(
                 name = farmer.name,
@@ -348,7 +356,7 @@ class FirestoreRepository {
         )
     }
 
-    suspend fun addProduct(product: Product) {
+    suspend fun addProduct(product: Product): Result<Unit> = runCatching {
         db.collection("products").document(product.id).set(
             ProductDto(
                 farmerId = product.farmerId,
@@ -365,7 +373,7 @@ class FirestoreRepository {
         )
     }
 
-    suspend fun addPatient(patient: Patient) {
+    suspend fun addPatient(patient: Patient): Result<Unit> = runCatching {
         db.collection("patients").document(patient.id).set(
             PatientDto(
                 name = patient.name,
@@ -382,9 +390,14 @@ class FirestoreRepository {
     }
 
     suspend fun getProducts(): List<Product> = try {
-        db.collection("products").get().documents.map { it.toProduct() }
+        val data = db.collection("products").get().documents.map { it.toProduct() }
+        if (data.isNotEmpty()) cache.saveProducts(data)
+        OfflineState.markOffline(false)
+        data
     } catch (e: Exception) {
-        emptyList()
+        val cached = cache.loadProducts()
+        if (cached.isNotEmpty()) OfflineState.markOffline(true)
+        cached
     }
 
     suspend fun getProductsByCondition(condition: String): List<Product> = try {
@@ -396,9 +409,14 @@ class FirestoreRepository {
     }
 
     suspend fun getPatients(): List<Patient> = try {
-        db.collection("patients").get().documents.map { it.toPatient() }
+        val data = db.collection("patients").get().documents.map { it.toPatient() }
+        if (data.isNotEmpty()) cache.savePatients(data)
+        OfflineState.markOffline(false)
+        data
     } catch (e: Exception) {
-        emptyList()
+        val cached = cache.loadPatients()
+        if (cached.isNotEmpty()) OfflineState.markOffline(true)
+        cached
     }
 
     suspend fun getPatientById(id: String): Patient? = try {
@@ -415,7 +433,7 @@ class FirestoreRepository {
         null
     }
 
-    suspend fun createUser(user: User) {
+    suspend fun createUser(user: User): Result<Unit> = runCatching {
         db.collection("users").document(user.uid).set(
             UserDocDto(
                 firstName = user.firstName,
@@ -456,14 +474,18 @@ class FirestoreRepository {
         )
     }
 
-    suspend fun updateProfilePhotoUrl(uid: String, url: String) {
+    suspend fun updateProfilePhotoUrl(uid: String, url: String): Result<Unit> = runCatching {
         db.collection("users").document(uid).update("profilePhotoUrl" to url)
     }
 
-    suspend fun uploadProfilePhoto(uid: String, imageBytes: ByteArray): String {
+    suspend fun updateUserLanguage(uid: String, languageCode: String): Result<Unit> = runCatching {
+        db.collection("users").document(uid).update("language" to languageCode)
+    }
+
+    suspend fun uploadProfilePhoto(uid: String, imageBytes: ByteArray): Result<String> = runCatching {
         val url = uploadProfilePhotoToStorage(uid, imageBytes)
         updateProfilePhotoUrl(uid, url)
-        return url
+        url
     }
 
     suspend fun getDoctors(): List<User> = try {
@@ -474,7 +496,7 @@ class FirestoreRepository {
         emptyList()
     }
 
-    suspend fun requestAppointment(appointment: Appointment) {
+    suspend fun requestAppointment(appointment: Appointment): Result<Unit> = runCatching {
         val ref = if (appointment.id.isBlank()) {
             db.collection("appointments").document
         } else {
@@ -510,11 +532,11 @@ class FirestoreRepository {
         emptyList()
     }
 
-    suspend fun updateAppointmentStatus(id: String, status: String) {
+    suspend fun updateAppointmentStatus(id: String, status: String): Result<Unit> = runCatching {
         db.collection("appointments").document(id).update("status" to status)
     }
 
-    suspend fun prescribeDietPlan(plan: DietPlan) {
+    suspend fun prescribeDietPlan(plan: DietPlan): Result<Unit> = runCatching {
         val ref = if (plan.id.isBlank()) {
             db.collection("dietPlans").document
         } else {
@@ -545,7 +567,7 @@ class FirestoreRepository {
         null
     }
 
-    suspend fun logHealthMetric(metric: HealthMetric) {
+    suspend fun logHealthMetric(metric: HealthMetric): Result<Unit> = runCatching {
         val ref = if (metric.id.isBlank()) {
             db.collection("healthMetrics").document
         } else {
@@ -572,7 +594,7 @@ class FirestoreRepository {
         emptyList()
     }
 
-    suspend fun placeOrder(order: Order) {
+    suspend fun placeOrder(order: Order): Result<Unit> = runCatching {
         val ref = if (order.id.isBlank()) {
             db.collection("orders").document
         } else {
@@ -609,11 +631,11 @@ class FirestoreRepository {
         emptyList()
     }
 
-    suspend fun updateOrderStatus(id: String, status: String) {
+    suspend fun updateOrderStatus(id: String, status: String): Result<Unit> = runCatching {
         db.collection("orders").document(id).update("status" to status)
     }
 
-    suspend fun addMedication(medication: Medication) {
+    suspend fun addMedication(medication: Medication): Result<Unit> = runCatching {
         val ref = if (medication.id.isBlank()) {
             db.collection("medications").document
         } else {
@@ -641,7 +663,7 @@ class FirestoreRepository {
         emptyList()
     }
 
-    suspend fun setMedicationTaken(id: String, taken: Boolean) {
+    suspend fun setMedicationTaken(id: String, taken: Boolean): Result<Unit> = runCatching {
         db.collection("medications").document(id).update("takenToday" to taken)
     }
 

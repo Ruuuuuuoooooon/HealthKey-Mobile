@@ -59,7 +59,7 @@ class DoctorMessagesScreen : Screen {
                             )
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White),
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
                 )
             },
         ) { paddingValues ->
@@ -67,14 +67,14 @@ class DoctorMessagesScreen : Screen {
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
-                    .background(Color.White),
+                    .background(MaterialTheme.colorScheme.surface),
             ) {
                 items(conversations) { conv ->
                     ConversationRow(
                         conversation = conv,
                         onClick = { navigator.push(DoctorChatScreen()) },
                     )
-                    HorizontalDivider(color = Color(0xFFEEEEEE))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 }
             }
         }
@@ -98,7 +98,7 @@ class DoctorMessagesScreen : Screen {
             ) {
                 Text(
                     text = conversation.name.initials(),
-                    color = Color.DarkGray,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
                 )
@@ -111,12 +111,12 @@ class DoctorMessagesScreen : Screen {
                     text = conversation.name,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.Black,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
                     text = conversation.lastMessage,
                     fontSize = 13.sp,
-                    color = Color.Gray,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                 )
             }
@@ -126,7 +126,7 @@ class DoctorMessagesScreen : Screen {
             Text(
                 text = conversation.time,
                 fontSize = 12.sp,
-                color = Color.Gray,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

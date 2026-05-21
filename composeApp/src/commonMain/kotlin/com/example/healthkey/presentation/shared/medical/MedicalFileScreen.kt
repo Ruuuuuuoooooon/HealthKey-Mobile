@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -18,9 +18,6 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 
-private val DoctorBlue = Color(0xFF1565C0)
-private val CardBg = Color(0xFFF0F4FF)
-private val CardBorder = Color(0xFFC8D8F8)
 private val TagAmber = Color(0xFFFFB300)
 private val TagRed = Color(0xFFE53935)
 private val TagGreen = Color(0xFF4CAF50)
@@ -36,15 +33,15 @@ class MedicalFileScreen(private val patientId: String = "PAT-0042") : Screen {
                     title = {
                         Column {
                             Text("Medical File", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                            Text("Ahmed Ben Salem · $patientId", fontSize = 12.sp, color = Color.Gray)
+                            Text("Ahmed Ben Salem · $patientId", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     },
                     navigationIcon = {
                         IconButton(onClick = { navigator.pop() }) {
-                            Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
                 )
             }
         ) { paddingValues ->
@@ -52,7 +49,7 @@ class MedicalFileScreen(private val patientId: String = "PAT-0042") : Screen {
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
-                    .background(Color.White)
+                    .background(MaterialTheme.colorScheme.background)
                     .padding(horizontal = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(24.dp),
                 contentPadding = PaddingValues(vertical = 16.dp)
@@ -63,8 +60,8 @@ class MedicalFileScreen(private val patientId: String = "PAT-0042") : Screen {
                         title = "DIAGNOSIS",
                         content = {
                             MedicalCard {
-                                Text("Diabetes Type 2", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                                Text("Since Jan 2022 · HbA1c: 7.2%", fontSize = 14.sp, color = Color.Gray)
+                                Text("Diabetes Type 2", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
+                                Text("Since Jan 2022 · HbA1c: 7.2%", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Spacer(modifier = Modifier.height(12.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     StatusTag("Chronic", TagAmber)
@@ -81,7 +78,7 @@ class MedicalFileScreen(private val patientId: String = "PAT-0042") : Screen {
                         title = "ALLERGIES",
                         content = {
                             MedicalCard {
-                                Text("Gluten · Lactose", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                Text("Gluten · Lactose", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
                             }
                         }
                     )
@@ -93,8 +90,8 @@ class MedicalFileScreen(private val patientId: String = "PAT-0042") : Screen {
                         title = "DIET & PRESCRIPTIONS",
                         content = {
                             MedicalCard {
-                                Text("Current Diet Plan", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                                Text("Low Glycemic · High Fiber", fontSize = 14.sp, color = Color.Gray)
+                                Text("Current Diet Plan", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
+                                Text("Low Glycemic · High Fiber", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Spacer(modifier = Modifier.height(12.dp))
                                 StatusTag("Active", TagGreen)
                             }
@@ -110,7 +107,7 @@ class MedicalFileScreen(private val patientId: String = "PAT-0042") : Screen {
         Column {
             Text(
                 text = title,
-                color = DoctorBlue,
+                color = MaterialTheme.colorScheme.tertiary,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 1.sp
@@ -125,9 +122,9 @@ class MedicalFileScreen(private val patientId: String = "PAT-0042") : Screen {
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .border(1.dp, CardBorder, RoundedCornerShape(8.dp)),
+                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp)),
             shape = RoundedCornerShape(8.dp),
-            colors = CardDefaults.cardColors(containerColor = CardBg)
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
         ) {
             Column(
                 modifier = Modifier.padding(16.dp),

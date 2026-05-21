@@ -31,9 +31,6 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import com.example.healthkey.presentation.farmer.home.FarmerHomeScreen
 
-private val DarkGreen = Color(0xFF1B4332)
-private val CardBgGreen = Color(0xFFE8F5E9)
-private val CardBorderGreen = Color(0xFFA5D6A7)
 private val SeasonGreen = Color(0xFF4CAF50)
 private val SoonAmber = Color(0xFFFFB300)
 
@@ -60,10 +57,10 @@ class Earth2Screen : Screen {
                     title = {
                         Column {
                             Text("Earth 2 Advisory", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                            Text("Nabeul · Spring 2026", fontSize = 12.sp, color = Color.Gray)
+                            Text("Nabeul · Spring 2026", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
                 )
             },
             bottomBar = { FarmerBottomNavBar() }
@@ -72,7 +69,7 @@ class Earth2Screen : Screen {
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
-                    .background(Color.White)
+                    .background(MaterialTheme.colorScheme.background)
                     .padding(horizontal = 16.dp)
             ) {
                 item { Spacer(modifier = Modifier.height(8.dp)) }
@@ -102,15 +99,15 @@ class Earth2Screen : Screen {
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .border(1.dp, CardBorderGreen, RoundedCornerShape(16.dp)),
+                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp)),
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = CardBgGreen)
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Public, contentDescription = null, tint = DarkGreen, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.Public, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Climate Snapshot", fontWeight = FontWeight.Bold, color = DarkGreen)
+                    Text("Climate Snapshot", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 }
                 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -133,11 +130,11 @@ class Earth2Screen : Screen {
     @Composable
     private fun ClimateItem(modifier: Modifier, icon: ImageVector, label: String, value: String) {
         Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, contentDescription = null, tint = DarkGreen.copy(alpha = 0.6f), modifier = Modifier.size(18.dp))
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f), modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(8.dp))
             Column {
-                Text(label, fontSize = 11.sp, color = Color.Gray)
-                Text(value, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = DarkGreen)
+                Text(label, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(value, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
             }
         }
     }
@@ -149,11 +146,11 @@ class Earth2Screen : Screen {
                 .fillMaxWidth()
                 .padding(vertical = 8.dp),
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFFF8F9FA))
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(crop.name, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                Text(crop.description, fontSize = 13.sp, color = Color.Gray)
+                Text(crop.description, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 
                 Spacer(modifier = Modifier.height(12.dp))
 
@@ -181,7 +178,7 @@ class Earth2Screen : Screen {
     private fun FarmerBottomNavBar() {
         val navigator = LocalNavigator.currentOrThrow
         NavigationBar(
-            containerColor = Color.White,
+            containerColor = MaterialTheme.colorScheme.surface,
             tonalElevation = 8.dp
         ) {
             val items = listOf(
@@ -214,14 +211,14 @@ class Earth2Screen : Screen {
                             Icon(
                                 imageVector = icon,
                                 contentDescription = label,
-                                tint = if (isActive) DarkGreen else Color.Gray
+                                tint = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     },
                     label = {
                         Text(
                             text = label,
-                            color = if (isActive) DarkGreen else Color.Gray,
+                            color = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 12.sp
                         )
                     },

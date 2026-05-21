@@ -83,7 +83,7 @@ class MedAssistScreen : Screen {
                             )
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White),
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
                 )
             },
         ) { paddingValues ->
@@ -91,7 +91,7 @@ class MedAssistScreen : Screen {
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
-                    .background(ScreenBg)
+                    .background(MaterialTheme.colorScheme.background)
                     .verticalScroll(rememberScrollState())
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -99,7 +99,7 @@ class MedAssistScreen : Screen {
                 Text(
                     text = "Patient",
                     fontSize = 13.sp,
-                    color = Color.Gray,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontWeight = FontWeight.Bold,
                 )
 
@@ -173,7 +173,7 @@ class MedAssistScreen : Screen {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                     ) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -182,7 +182,7 @@ class MedAssistScreen : Screen {
                                 Text(
                                     "${m.date}: ${m.weight}kg · BS ${m.bloodSugar} · BP ${m.bloodPressureSystolic}/${m.bloodPressureDiastolic}",
                                     fontSize = 13.sp,
-                                    color = Color.DarkGray,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                 )
                             }
                         }
@@ -271,7 +271,7 @@ class MedAssistScreen : Screen {
                         label = { Text("Dinner") },
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    Text("Restrictions", fontSize = 12.sp, color = Color.Gray)
+                    Text("Restrictions", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -292,7 +292,7 @@ class MedAssistScreen : Screen {
                                     }
                                     .padding(horizontal = 12.dp, vertical = 6.dp),
                             ) {
-                                Text(option, fontSize = 12.sp, color = if (sel) RestrictionRed else Color.Black)
+                                Text(option, fontSize = 12.sp, color = if (sel) RestrictionRed else MaterialTheme.colorScheme.onSurface)
                             }
                         }
                     }
@@ -321,7 +321,7 @@ class MedAssistScreen : Screen {
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         ) {
             Column(
@@ -356,7 +356,7 @@ class MedAssistScreen : Screen {
                                 color = DoctorBlue,
                                 modifier = Modifier.width(16.dp),
                             )
-                            Text(text = product, fontSize = 14.sp, color = Color.DarkGray)
+                            Text(text = product, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
                         }
                     }
                 }
@@ -373,7 +373,7 @@ class MedAssistScreen : Screen {
                 color = DoctorBlue,
                 fontWeight = FontWeight.Bold,
             )
-            Text(text = body, fontSize = 14.sp, color = Color.DarkGray)
+            Text(text = body, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
         }
     }
 

@@ -63,31 +63,31 @@ class DoctorAppointmentsScreen : Screen {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White),
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
                 )
             },
-            containerColor = Color.White,
+            containerColor = MaterialTheme.colorScheme.surface,
         ) { padding ->
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding),
             ) {
-                TabRow(selectedTabIndex = selectedTab, containerColor = Color.White) {
+                TabRow(selectedTabIndex = selectedTab, containerColor = MaterialTheme.colorScheme.surface) {
                     tabs.forEachIndexed { index, label ->
                         Tab(
                             selected = selectedTab == index,
                             onClick = { selectedTab = index },
                             text = { Text(label, fontWeight = FontWeight.Bold) },
                             selectedContentColor = DoctorBlue,
-                            unselectedContentColor = Color.Gray,
+                            unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
 
                 if (visible.isEmpty()) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text("No appointments", color = Color.Gray)
+                        Text("No appointments", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 } else {
                     LazyColumn(
@@ -133,7 +133,7 @@ class DoctorAppointmentsScreen : Screen {
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp))
-                .background(Color(0xFFF6F8FB))
+                .background(MaterialTheme.colorScheme.surfaceVariant)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
@@ -141,10 +141,10 @@ class DoctorAppointmentsScreen : Screen {
             Text(
                 "${appointment.requestedDate} · ${appointment.requestedTime}",
                 fontSize = 13.sp,
-                color = Color.DarkGray,
+                color = MaterialTheme.colorScheme.onSurface,
             )
             if (appointment.note.isNotBlank()) {
-                Text(appointment.note, fontSize = 13.sp, color = Color.Gray)
+                Text(appointment.note, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Text(
                 "Status: ${appointment.status}",
